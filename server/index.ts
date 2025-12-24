@@ -93,7 +93,9 @@ app.use((req, res, next) => {
 (async () => {
   await registerRoutes(httpServer, app);
 
-  app.get('/', (req, res) => res.send('Bot is Running'));
+  app.get('/', (req, res) => {
+    res.send('Bot is Running');
+  });
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
