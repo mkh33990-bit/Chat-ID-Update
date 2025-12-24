@@ -2,11 +2,40 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import axios from "axios";
 
-const CHAT_ID = "-1007120115025";
+const CHAT_ID = process.env.CHAT_ID || "-1007120115025";
+const TELEGRAM_TOKEN = process.env.TELEGRAM_TOKEN;
 
 const app = express();
 const httpServer = createServer(app);
+
+// Simple signal monitoring simulation
+async function sendSignal(pair: string, price: string, type: "BUY" | "SELL") {
+  if (!TELEGRAM_TOKEN) return;
+  const message = `🚀 Signal for ${pair}\nType: ${type}\nPrice: ${price}\nTime: ${new Date().toLocaleTimeString()}`;
+  try {
+    await axios.post(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+      chat_id: CHAT_ID,
+      text: message,
+    });
+    console.log(`Signal sent for ${pair}`);
+  } catch (err) {
+    console.error(`Error sending signal for ${pair}:`, err);
+  }
+}
+
+// Monitor BTC/USD and ETH/USD
+setInterval(async () => {
+  // Mock price fetching or logic
+  const pairs = ["BTC/USD", "ETH/USD"];
+  for (const pair of pairs) {
+    const mockPrice = (Math.random() * 50000).toFixed(2);
+    const mockType = Math.random() > 0.5 ? "BUY" : "SELL";
+    await sendSignal(pair, mockPrice, mockType);
+  }
+}, 60000); // Check every minute
+
 
 declare module "http" {
   interface IncomingMessage {
